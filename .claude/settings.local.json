@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm audit *)",
+      "Bash(copy .env.example .env)",
+      "Bash(node -e \"require\\('node:sqlite'\\); console.log\\('node:sqlite OK'\\)\")",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\rdrag\\\\Downloads\\\\CLAUDE TEST\\\\.env.example\" \"c:\\\\Users\\\\rdrag\\\\Downloads\\\\CLAUDE TEST\\\\.env\" -ErrorAction SilentlyContinue)",
+      "PowerShell(node -e \"require\\('node:sqlite'\\); console.log\\('node:sqlite OK'\\)\")",
+      "PowerShell($env:ADMIN_USER=\"admin\"; $env:ADMIN_PASS=\"change_me_before_going_live\"; $env:PORT=\"3001\"; $proc = Start-Process -FilePath \"node\" -ArgumentList \"server.js\" -WorkingDirectory \"c:\\\\Users\\\\rdrag\\\\Downloads\\\\CLAUDE TEST\" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 3; try { $r = Invoke-WebRequest -Uri \"http://localhost:3001\" -UseBasicParsing -TimeoutSec 5; \"HTTP $\\($r.StatusCode\\) — frontend OK\" } catch { \"Error: $_\" }; Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue)",
+      "PowerShell($env:ADMIN_USER=\"admin\"; $env:ADMIN_PASS=\"change_me_before_going_live\"; $env:PORT=\"3001\"; $proc = Start-Process -FilePath \"node\" -ArgumentList \"server.js\" -WorkingDirectory \"c:\\\\Users\\\\rdrag\\\\Downloads\\\\CLAUDE TEST\" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 3; $headers = @{Authorization = \"Basic \" + [Convert]::ToBase64String\\([Text.Encoding]::ASCII.GetBytes\\(\"admin:change_me_before_going_live\"\\)\\)}; $r = Invoke-WebRequest -Uri \"http://localhost:3001/admin/api/stats\" -Headers $headers -UseBasicParsing -TimeoutSec 5; \"Stats: $\\($r.Content\\)\"; $r2 = Invoke-WebRequest -Uri \"http://localhost:3001/admin/api/appointments\" -Headers $headers -UseBasicParsing -TimeoutSec 5; \"Appointments: $\\($r2.Content.Substring\\(0, [Math]::Min\\(300, $r2.Content.Length\\)\\)\\)\"; Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue)",
+      "Bash(node -e ' *)",
+      "PowerShell(node -e \"const {DatabaseSync}=require\\('node:sqlite'\\); const db=new DatabaseSync\\('./database/clinic.db'\\); const r=db.prepare\\('SELECT name FROM appointments WHERE id=1'\\).get\\(\\); const b=Buffer.from\\(r.name,'utf8'\\); console.log\\('bytes:', b.length, 'base64:', b.toString\\('base64'\\)\\)\")",
+      "PowerShell($env:PORT=\"3001\"; $env:ADMIN_USER=\"admin\"; $env:ADMIN_PASS=\"test\"; $proc = Start-Process node \"server.js\" -WorkingDirectory \"c:\\\\Users\\\\rdrag\\\\Downloads\\\\CLAUDE TEST\" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 3; $body = [System.Text.Encoding]::UTF8.GetBytes\\('{\"name\":\"Тест Тестов\",\"phone\":\"0881234567\",\"message\":\"Тестово запитване\"}'\\); $req = [System.Net.HttpWebRequest]::Create\\(\"http://localhost:3001/api/appointments\"\\); $req.Method=\"POST\"; $req.ContentType=\"application/json; charset=utf-8\"; $req.ContentLength=$body.Length; $stream=$req.GetRequestStream\\(\\); $stream.Write\\($body,0,$body.Length\\); $stream.Close\\(\\); $resp=$req.GetResponse\\(\\); $reader=New-Object System.IO.StreamReader\\($resp.GetResponseStream\\(\\)\\); \"POST result: \" + $reader.ReadToEnd\\(\\); Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue)",
+      "PowerShell(node -e \"const {DatabaseSync}=require\\('node:sqlite'\\); const db=new DatabaseSync\\('./database/clinic.db'\\); const r=db.prepare\\('SELECT name FROM appointments WHERE id=2'\\).get\\(\\); const b=Buffer.from\\(r.name,'utf8'\\); console.log\\('bytes:', b.length, '| first bytes hex:', b.slice\\(0,6\\).toString\\('hex'\\)\\)\")"
+    ]
+  }
+}

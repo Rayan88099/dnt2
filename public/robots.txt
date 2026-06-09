@@ -1,0 +1,7 @@
+# ВАЖНО: Замени dental-atanasova.bg с реалния домейн преди публикуване
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.dental-atanasova.bg/sitemap.xml

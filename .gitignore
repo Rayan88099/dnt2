@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Database — contains real patient data, never commit
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Environment — contains passwords and secrets
+.env
+
+# Uploaded images (large binary files)
+public/uploads/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log

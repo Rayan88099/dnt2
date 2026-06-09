@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Администрация — Дентална клиника Д-р Инна Атанасова</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:      #2A7FD4;
+      --blue-dark: #1A5FA0;
+      --teal:      #1AADA8;
+      --navy:      #0F2A45;
+      --bg:        #F7FAFC;
+      --surface:   #FFFFFF;
+      --border:    #DDE4EC;
+      --text:      #1A2330;
+      --muted:     #5A6B7A;
+      --green:     #1E8C5A;
+      --red:       #D93025;
+      --gold:      #F5A623;
+    }
+
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* ---- Login Screen ---- */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0F2A45 0%, #1A5FA0 100%);
+    }
+    .login-box {
+      background: var(--surface); border-radius: 12px; padding: 40px 36px;
+      width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .login-box h1 { font-size: 22px; margin-bottom: 6px; color: var(--navy); }
+    .login-box p  { color: var(--muted); margin-bottom: 28px; font-size: 13px; }
+    .form-field   { margin-bottom: 16px; }
+    .form-field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+    .form-field input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 14px; transition: border-color .2s;
+    }
+    .form-field input:focus { outline: none; border-color: var(--blue); }
+    .btn-login {
+      width: 100%; padding: 12px; background: var(--blue); color: #fff;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background .2s; margin-top: 8px;
+    }
+    .btn-login:hover { background: var(--blue-dark); }
+    #login-error { color: var(--red); font-size: 13px; margin-top: 12px; display: none; }
+
+    /* ---- App Shell ---- */
+    #app { display: none; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 220px;
+      background: var(--navy); color: #fff; display: flex; flex-direction: column;
+      z-index: 10;
+    }
+    .sidebar__logo { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .sidebar__logo span { font-weight: 700; font-size: 13px; line-height: 1.4; display: block; }
+    .sidebar__logo em { font-style: normal; color: #7FC4E8; font-size: 11px; }
+    .sidebar__nav { flex: 1; padding: 12px 0; }
+    .sidebar__nav a {
+      display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+      color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px;
+      font-weight: 500; transition: all .15s; border-left: 3px solid transparent;
+    }
+    .sidebar__nav a:hover, .sidebar__nav a.active {
+      color: #fff; background: rgba(255,255,255,.08); border-left-color: var(--teal);
+    }
+    .sidebar__logout {
+      padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .sidebar__logout button {
+      background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.7);
+      padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 12px; width: 100%;
+      transition: all .2s;
+    }
+    .sidebar__logout button:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .sidebar__viewsite {
+      padding: 0 20px 12px;
+    }
+    .sidebar__viewsite a {
+      display: flex; align-items: center; gap: 6px; padding: 9px 14px;
+      background: rgba(26,173,168,.2); border: 1px solid rgba(26,173,168,.5);
+      color: #7FC4E8; text-decoration: none; border-radius: 6px; font-size: 12px;
+      font-weight: 600; transition: all .2s;
+    }
+    .sidebar__viewsite a:hover { background: rgba(26,173,168,.35); color: #fff; }
+
+    /* Main area */
+    .main { margin-left: 220px; padding: 28px 32px; min-height: 100vh; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header { margin-bottom: 24px; }
+    .page-header h2 { font-size: 22px; font-weight: 700; }
+    .page-header p  { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    /* Stats cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px 24px; display: flex; align-items: center; gap: 16px;
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .stat-icon--blue  { background: #EBF4FF; }
+    .stat-icon--red   { background: #FEF2F2; }
+    .stat-icon--green { background: #ECFDF5; }
+    .stat-card__num  { font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat-card__label { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    /* Filter bar */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .filter-btn {
+      padding: 6px 14px; border: 1.5px solid var(--border); border-radius: 20px;
+      background: var(--surface); cursor: pointer; font-size: 12px; font-weight: 600;
+      color: var(--muted); transition: all .15s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--blue); color: var(--blue); background: #EBF4FF;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    thead { background: var(--bg); }
+    th { padding: 11px 14px; text-align: left; font-size: 11px; font-weight: 700;
+         text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+         border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+
+    /* Status badge */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge--new       { background: #EBF4FF; color: var(--blue); }
+    .badge--read      { background: #FFF8E7; color: #B45309; }
+    .badge--done      { background: #ECFDF5; color: var(--green); }
+    .badge--cancelled { background: #FEF2F2; color: var(--red); }
+
+    /* Action buttons */
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid; transition: all .15s; white-space: nowrap;
+    }
+    .btn-sm--read   { border-color: #D97706; color: #D97706; background: #fff; }
+    .btn-sm--read:hover { background: #FFF8E7; }
+    .btn-sm--done   { border-color: var(--green); color: var(--green); background: #fff; }
+    .btn-sm--done:hover { background: #ECFDF5; }
+    .btn-sm--cancel { border-color: var(--muted); color: var(--muted); background: #fff; }
+    .btn-sm--cancel:hover { background: var(--bg); }
+    .btn-sm--del    { border-color: var(--red); color: var(--red); background: #fff; }
+    .btn-sm--del:hover { background: #FEF2F2; }
+
+    /* Message expand */
+    .msg-short { cursor: pointer; color: var(--blue); font-size: 12px; }
+    .msg-full  { display: none; }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 6px; align-items: center; margin-top: 16px; }
+    .page-btn {
+      padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 6px;
+      background: var(--surface); cursor: pointer; font-size: 12px; transition: all .15s;
+    }
+    .page-btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .page-btn:disabled { opacity: .4; cursor: default; }
+    .page-info { font-size: 12px; color: var(--muted); margin: 0 4px; }
+
+    /* Newsletter tab */
+    .email-cell { word-break: break-all; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff;
+      padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: all .3s; pointer-events: none;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { background: var(--red); }
+
+    /* Loading */
+    .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 48px; color: var(--muted); }
+    .empty p { font-size: 15px; margin-top: 8px; }
+
+    /* Settings form */
+    .settings-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 28px 32px; max-width: 520px; margin-bottom: 24px;
+    }
+    .settings-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 20px; }
+    .settings-field { margin-bottom: 18px; }
+    .settings-field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+    .settings-field input, .settings-field textarea {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 14px; transition: border-color .2s; font-family: inherit;
+    }
+    .settings-field input:focus, .settings-field textarea:focus { outline: none; border-color: var(--blue); }
+    .settings-field textarea { resize: vertical; min-height: 280px; font-size: 12px; line-height: 1.5; }
+    .settings-field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .settings-policy-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 28px 32px; margin-bottom: 24px;
+    }
+    .settings-policy-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .settings-policy-card .policy-meta { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .settings-policy-card .policy-meta a { color: var(--blue); }
+    .btn-save {
+      padding: 10px 24px; background: var(--blue); color: #fff; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s;
+    }
+    .btn-save:hover { background: var(--blue-dark); }
+
+    /* FAQ management */
+    .faq-admin-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 20px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 14px;
+    }
+    .faq-admin-card__drag { color: var(--border); cursor: grab; font-size: 18px; line-height: 1.4; flex-shrink: 0; }
+    .faq-admin-card__body { flex: 1; min-width: 0; }
+    .faq-admin-card__q    { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+    .faq-admin-card__a    { color: var(--muted); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+    .faq-admin-card__meta { font-size: 11px; color: var(--border); margin-top: 6px; }
+    .faq-admin-card__acts { display: flex; gap: 6px; flex-shrink: 0; align-items: flex-start; margin-top: 2px; }
+    .faq-form-wrap {
+      background: var(--bg); border: 1.5px solid var(--blue); border-radius: 10px;
+      padding: 20px 24px; margin-bottom: 14px;
+    }
+    .faq-form-wrap h4 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: var(--navy); }
+    .faq-form-wrap .ff { margin-bottom: 14px; }
+    .faq-form-wrap .ff label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 5px; }
+    .faq-form-wrap .ff input, .faq-form-wrap .ff textarea {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 13px; font-family: inherit; transition: border-color .2s;
+    }
+    .faq-form-wrap .ff input:focus, .faq-form-wrap .ff textarea:focus { outline: none; border-color: var(--blue); }
+    .faq-form-wrap .ff textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+    .faq-form-wrap .ff-row { display: flex; gap: 12px; }
+    .faq-form-wrap .ff-row .ff { flex: 1; }
+    .faq-form-wrap .ff-row .ff--small { flex: 0 0 100px; }
+    .faq-form-acts { display: flex; gap: 8px; margin-top: 4px; }
+    .btn-cancel { padding: 9px 18px; background: var(--surface); color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
+    .btn-cancel:hover { background: var(--bg); }
+    .btn-add-faq { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; background: var(--blue); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 16px; transition: background .2s; }
+    .btn-add-faq:hover { background: var(--blue-dark); }
+    .btn-sm--edit { border-color: var(--blue); color: var(--blue); background: #fff; }
+    .btn-sm--edit:hover { background: #EBF4FF; }
+
+    /* Image upload */
+    .img-upload-row { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+    .img-preview-box { width: 140px; min-height: 100px; background: var(--bg); border: 1.5px dashed var(--border);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0; }
+    .img-preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-preview-box .no-img { color: var(--muted); font-size: 11px; text-align: center; padding: 12px; }
+    .img-upload-controls { display: flex; flex-direction: column; gap: 8px; }
+    .img-upload-controls input[type="file"] { font-size: 13px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+      .main { margin-left: 0; padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>🦷 Администрация</h1>
+    <p>Дентална клиника Д-р Инна Атанасова</p>
+    <form id="login-form" autocomplete="off">
+      <div class="form-field">
+        <label for="admin-user">Потребителско Име</label>
+        <input type="text" id="admin-user" autocomplete="username" required>
+      </div>
+      <div class="form-field">
+        <label for="admin-pass">Парола</label>
+        <input type="password" id="admin-pass" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-login">Влез →</button>
+      <div id="login-error">Невалидно потребителско Иmе или парола.</div>
+    </form>
+  </div>
+</div>
+
+<!-- App (shown after login) -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar__logo">
+      <span>Д-р Инна Атанасова</span>
+      <em>Администраторски панел</em>
+    </div>
+    <nav class="sidebar__nav">
+      <a href="#" class="active" data-page="dashboard">📊 Табло</a>
+      <a href="#" data-page="appointments">📅 Запитвания</a>
+      <a href="#" data-page="newsletter">📧 Абонати</a>
+      <a href="#" data-page="faq">❓ Въпроси (FAQ)</a>
+      <a href="#" data-page="content">🏥 Съдържание</a>
+      <a href="#" data-page="features">⭐ Защо ние</a>
+      <a href="#" data-page="services">🦷 Услуги</a>
+      <a href="#" data-page="reviews">💬 Отзиви</a>
+      <a href="#" data-page="settings">⚙️ Настройки</a>
+    </nav>
+    <div class="sidebar__viewsite">
+      <a href="/" target="_blank" rel="noopener noreferrer">🌐 Виж сайта ↗</a>
+    </div>
+    <div class="sidebar__logout">
+      <button id="logout-btn">Изход</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h2>Табло</h2>
+        <p>Преглед на активността в клиниката</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--blue">📅</div>
+          <div>
+            <div class="stat-card__num" id="stat-total">—</div>
+            <div class="stat-card__label">Общо запитвания</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--red">🔔</div>
+          <div>
+            <div class="stat-card__num" id="stat-new">—</div>
+            <div class="stat-card__label">Нови (непрочетени)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--green">📧</div>
+          <div>
+            <div class="stat-card__num" id="stat-subs">—</div>
+            <div class="stat-card__label">Активни абонати</div>
+          </div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px">
+        Използвайте менюто вляво за управление на запитвания и абонати.
+      </p>
+    </div>
+
+    <!-- Appointments -->
+    <div id="page-appointments" class="page">
+      <div class="page-header">
+        <h2>Запитвания за час</h2>
+        <p>Управлявайте постъпилите запитвания от сайта</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-status="">Всички</button>
+        <button class="filter-btn" data-status="new">Нови</button>
+        <button class="filter-btn" data-status="read">Прочетени</button>
+        <button class="filter-btn" data-status="done">Готово</button>
+        <button class="filter-btn" data-status="cancelled">Отказани</button>
+      </div>
+      <div class="table-wrap" id="appointments-table-wrap">
+        <div class="loading">Зареждане…</div>
+      </div>
+      <div class="pagination" id="appt-pagination"></div>
+    </div>
+
+    <!-- Newsletter -->
+    <div id="page-newsletter" class="page">
+      <div class="page-header">
+        <h2>Абонати за бюлетин</h2>
+        <p>Пациенти, абонирани за вашия имейл бюлетин</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-nsfilter="">Всички</button>
+        <button class="filter-btn" data-nsfilter="true">Активни</button>
+        <button class="filter-btn" data-nsfilter="false">Отписани</button>
+      </div>
+      <div class="table-wrap" id="newsletter-table-wrap">
+        <div class="loading">Зареждане…</div>
+      </div>
+    </div>
+
+    <!-- FAQ Management -->
+    <div id="page-faq" class="page">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <h2>Въпроси и отговори (FAQ)</h2>
+          <p>Управлявайте раздела „Често задавани въпроси" на сайта</p>
+        </div>
+        <button class="btn-add-faq" onclick="showAddFaq()">+ Добави въпрос</button>
+      </div>
+
+      <div id="faq-add-wrap" style="display:none">
+        <div class="faq-form-wrap">
+          <h4>Нов въпрос</h4>
+          <div class="ff">
+            <label>Въпрос *</label>
+            <input type="text" id="faq-new-q" placeholder="Напишете въпроса…">
+          </div>
+          <div class="ff">
+            <label>Отговор *</label>
+            <textarea id="faq-new-a" placeholder="Напишете отговора…"></textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред (1 = първи)</label>
+            <input type="number" id="faq-new-order" value="99" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="submitAddFaq()">Добави</button>
+            <button class="btn-cancel" onclick="cancelAddFaq()">Отказ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="faq-admin-list">
+        <div class="loading">Зареждане…</div>
+      </div>
+    </div>
+
+    <!-- Content (About + Images) -->
+    <div id="page-content" class="page">
+      <div class="page-header">
+        <h2>Съдържание на сайта</h2>
+        <p>Управлявайте снимките и текста на страницата</p>
+      </div>
+
+      <div class="settings-card" style="max-width:600px">
+        <h3>📷 Снимки</h3>
+        <div class="settings-field">
+          <label>Снимка в началото на сайта (Hero)</label>
+          <div class="img-upload-row">
+            <div class="img-preview-box" id="hero-img-preview-box">
+              <div class="no-img">Няма снимка</div>
+            </div>
+            <div class="img-upload-controls">
+              <input type="file" id="hero-img-input" accept="image/jpeg,image/png,image/webp">
+              <button class="btn-save" onclick="uploadImage('hero')">Качи снимка</button>
+              <div class="hint">Пейзажна ориентация (4:3). Макс 8 MB.</div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-field" style="margin-top:20px">
+          <label>Снимка на Д-р Атанасова</label>
+          <div class="img-upload-row">
+            <div class="img-preview-box" id="about-img-preview-box">
+              <div class="no-img">Няма снимка</div>
+            </div>
+            <div class="img-upload-controls">
+              <input type="file" id="about-img-input" accept="image/jpeg,image/png,image/webp">
+              <button class="btn-save" onclick="uploadImage('about')">Качи снимка</button>
+              <div class="hint">Портретна ориентация (3:4). Макс 8 MB.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card" style="max-width:600px">
+        <h3>📝 Раздел „За д-р Атанасова"</h3>
+        <div class="settings-field">
+          <label for="set-about-title">Заглавие</label>
+          <input type="text" id="set-about-title" placeholder="Лекар с призвание за красиви усмивки">
+        </div>
+        <div class="settings-field">
+          <label for="set-about-body">Текст (поддържа HTML)</label>
+          <textarea id="set-about-body" style="min-height:220px"
+            placeholder="Напишете биографията на д-р Атанасова...&#10;&#10;Пример:&#10;&lt;p&gt;Д-р Атанасова завършва...&lt;/p&gt;&#10;&lt;p&gt;Специализира в...&lt;/p&gt;"></textarea>
+          <div class="hint">Можете да ползвате HTML: &lt;p&gt;, &lt;strong&gt;, &lt;br&gt;. За цитат: &lt;blockquote class="about__quote"&gt;текст&lt;cite&gt;— Д-р Атанасова&lt;/cite&gt;&lt;/blockquote&gt;</div>
+        </div>
+        <button class="btn-save" onclick="saveAbout()">Запази текста</button>
+      </div>
+
+      <div class="settings-card" style="max-width:600px">
+        <h3>📞 Контактна информация</h3>
+        <div class="settings-field">
+          <label for="set-contact-phone">Телефонен номер</label>
+          <input type="text" id="set-contact-phone" placeholder="088 934 9423">
+          <div class="hint">Показва се на сайта. Форматирайте го така, както искате да се вижда.</div>
+        </div>
+        <div class="settings-field">
+          <label for="set-contact-address">Адрес (поддържа HTML за нов ред)</label>
+          <textarea id="set-contact-address" style="min-height:80px"
+            placeholder="ж.к. Манастирски ливади,&lt;br&gt;ул. „Лавски рид" 4,&lt;br&gt;1680 София"></textarea>
+          <div class="hint">За нов ред използвайте &lt;br&gt;</div>
+        </div>
+        <div class="settings-field">
+          <label for="set-contact-hours">Работно време</label>
+          <input type="text" id="set-contact-hours" placeholder="Пон–Пет: 09:00–19:00">
+        </div>
+        <div class="settings-field">
+          <label for="set-contact-hours-note">Почивни дни</label>
+          <input type="text" id="set-contact-hours-note" placeholder="Събота–Неделя: почивен ден">
+        </div>
+        <button class="btn-save" onclick="saveContactInfo()">Запази контактите</button>
+      </div>
+
+      <div class="settings-card" style="max-width:600px">
+        <h3>⭐ Рейтинг и години опит</h3>
+        <div class="settings-field">
+          <label for="set-experience-years">Години опит (в синия значка)</label>
+          <input type="text" id="set-experience-years" placeholder="12+">
+        </div>
+        <div class="settings-field">
+          <label for="set-reviews-score">Оценка в Google (напр. 4.7)</label>
+          <input type="text" id="set-reviews-score" placeholder="4.7">
+        </div>
+        <div class="settings-field">
+          <label for="set-reviews-count">Брой отзиви в Google</label>
+          <input type="text" id="set-reviews-count" placeholder="46">
+        </div>
+        <button class="btn-save" onclick="saveRatingInfo()">Запази рейтинга</button>
+      </div>
+    </div>
+
+    <!-- Features (Защо ние) -->
+    <div id="page-features" class="page">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <h2>Защо да изберете нас</h2>
+          <p>Предимствата на клиниката (4 карти на сайта)</p>
+        </div>
+        <button class="btn-add-faq" onclick="showAddFeature()">+ Добави предимство</button>
+      </div>
+
+      <div id="feature-add-wrap" style="display:none">
+        <div class="faq-form-wrap">
+          <h4>Ново предимство</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Икона (emoji)</label>
+              <input type="text" id="feat-new-icon" value="⭐" style="text-align:center;font-size:20px">
+            </div>
+            <div class="ff">
+              <label>Заглавие *</label>
+              <input type="text" id="feat-new-title" placeholder="Напишете заглавието…">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Текст *</label>
+            <textarea id="feat-new-body" placeholder="Напишете описанието…"></textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред (1 = първи)</label>
+            <input type="number" id="feat-new-order" value="99" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="submitAddFeature()">Добави</button>
+            <button class="btn-cancel" onclick="cancelAddFeature()">Отказ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="feature-admin-list">
+        <div class="loading">Зареждане…</div>
+      </div>
+    </div>
+
+    <!-- Services (Услуги) -->
+    <div id="page-services" class="page">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <h2>Нашите услуги</h2>
+          <p>Управлявайте услугите, показани на сайта</p>
+        </div>
+        <button class="btn-add-faq" onclick="showAddService()">+ Добави услуга</button>
+      </div>
+
+      <div id="service-add-wrap" style="display:none">
+        <div class="faq-form-wrap">
+          <h4>Нова услуга</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Икона (emoji)</label>
+              <input type="text" id="svc-new-icon" value="🦷" style="text-align:center;font-size:20px">
+            </div>
+            <div class="ff">
+              <label>Заглавие *</label>
+              <input type="text" id="svc-new-title" placeholder="Напишете заглавието…">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Описание *</label>
+            <textarea id="svc-new-body" placeholder="Напишете описанието…"></textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред (1 = първи)</label>
+            <input type="number" id="svc-new-order" value="99" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="submitAddService()">Добави</button>
+            <button class="btn-cancel" onclick="cancelAddService()">Отказ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="service-admin-list">
+        <div class="loading">Зареждане…</div>
+      </div>
+    </div>
+
+    <!-- Reviews (Отзиви) -->
+    <div id="page-reviews" class="page">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <h2>Отзиви от пациенти</h2>
+          <p>Управлявайте картичките с отзиви на сайта</p>
+        </div>
+        <button class="btn-add-faq" onclick="showAddReview()">+ Добави отзив</button>
+      </div>
+
+      <div id="review-add-wrap" style="display:none">
+        <div class="faq-form-wrap">
+          <h4>Нов отзив</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Оценка (1-5)</label>
+              <select id="rev-new-stars" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px">
+                <option value="5">★★★★★ 5</option>
+                <option value="4">★★★★☆ 4</option>
+                <option value="3">★★★☆☆ 3</option>
+                <option value="2">★★☆☆☆ 2</option>
+                <option value="1">★☆☆☆☆ 1</option>
+              </select>
+            </div>
+            <div class="ff">
+              <label>Автор *</label>
+              <input type="text" id="rev-new-author" placeholder="Иван П.">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Текст на отзива *</label>
+            <textarea id="rev-new-body" placeholder="„Отличен специалист...""></textarea>
+          </div>
+          <div class="ff ff-row">
+            <div class="ff">
+              <label>Дата (показвана)</label>
+              <input type="text" id="rev-new-date-label" placeholder="март 2025">
+            </div>
+            <div class="ff">
+              <label>Дата (ISO, за SEO)</label>
+              <input type="text" id="rev-new-date-iso" placeholder="2025-03-15">
+            </div>
+            <div class="ff ff--small">
+              <label>Ред</label>
+              <input type="number" id="rev-new-order" value="99" min="1">
+            </div>
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="submitAddReview()">Добави</button>
+            <button class="btn-cancel" onclick="cancelAddReview()">Отказ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="review-admin-list">
+        <div class="loading">Зареждане…</div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="page-settings" class="page">
+      <div class="page-header">
+        <h2>Настройки</h2>
+        <p>Управлявайте линковете към социалните мрежи</p>
+      </div>
+      <div class="settings-card">
+        <h3>Социални мрежи</h3>
+        <div class="settings-field">
+          <label for="set-facebook">Facebook URL</label>
+          <input type="url" id="set-facebook" placeholder="https://www.facebook.com/вашата-страница">
+          <div class="hint">Оставете празно, за да скриете иконата от сайта.</div>
+        </div>
+        <div class="settings-field">
+          <label for="set-instagram">Instagram URL</label>
+          <input type="url" id="set-instagram" placeholder="https://www.instagram.com/вашия-профил">
+          <div class="hint">Оставете празно, за да скриете иконата от сайта.</div>
+        </div>
+        <button class="btn-save" onclick="saveSocial()">Запази промените</button>
+      </div>
+
+      <div class="settings-policy-card">
+        <h3>Политика за поверителност</h3>
+        <div class="policy-meta">Страница: <a href="/privacy-policy" target="_blank">/privacy-policy</a> — поддържа HTML форматиране</div>
+        <div class="settings-field">
+          <textarea id="set-privacy" spellcheck="false" placeholder="Въведете съдържанието на страницата (HTML се поддържа)…"></textarea>
+        </div>
+        <button class="btn-save" onclick="savePolicy('privacy')">Запази</button>
+      </div>
+
+      <div class="settings-policy-card">
+        <h3>Политика за бисквитки</h3>
+        <div class="policy-meta">Страница: <a href="/cookie-policy" target="_blank">/cookie-policy</a> — поддържа HTML форматиране</div>
+        <div class="settings-field">
+          <textarea id="set-cookie" spellcheck="false" placeholder="Въведете съдържанието на страницата (HTML се поддържа)…"></textarea>
+        </div>
+        <button class="btn-save" onclick="savePolicy('cookie')">Запази</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ---- Auth helpers ----
+  let authHeader = null;
+
+  function getAuth() {
+    if (!authHeader) authHeader = sessionStorage.getItem('adminAuth');
+    return authHeader;
+  }
+
+  async function apiFetch(path, options = {}) {
+    const headers = { 'Authorization': `Basic ${getAuth()}` };
+    if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+    const res = await fetch(path, {
+      ...options,
+      headers: { ...headers, ...(options.headers || {}) },
+    });
+    return res;
+  }
+
+  // ---- Toast ----
+  function toast(msg, isError = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (isError ? ' error' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.className = ''; }, 3000);
+  }
+
+  // ---- Login ----
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const user = document.getElementById('admin-user').value;
+    const pass = document.getElementById('admin-pass').value;
+    const encoded = btoa(`${user}:${pass}`);
+
+    const res = await fetch('/admin/api/stats', {
+      headers: { Authorization: `Basic ${encoded}` },
+    });
+
+    if (res.ok) {
+      sessionStorage.setItem('adminAuth', encoded);
+      authHeader = encoded;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadStats();
+      loadAppointments();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    sessionStorage.removeItem('adminAuth');
+    authHeader = null;
+    location.reload();
+  });
+
+  // ---- Navigation ----
+  document.querySelectorAll('.sidebar__nav a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const page = link.dataset.page;
+      document.querySelectorAll('.sidebar__nav a').forEach(a => a.classList.remove('active'));
+      link.classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${page}`).classList.add('active');
+
+      if (page === 'dashboard')    loadStats();
+      if (page === 'appointments') loadAppointments();
+      if (page === 'newsletter')   loadNewsletter();
+      if (page === 'faq')          loadFaqAdmin();
+      if (page === 'content')      loadContent();
+      if (page === 'features')     loadFeaturesAdmin();
+      if (page === 'services')     loadServicesAdmin();
+      if (page === 'reviews')      loadReviewsAdmin();
+      if (page === 'settings')     loadSettings();
+    });
+  });
+
+  // ---- Stats ----
+  async function loadStats() {
+    const res = await apiFetch('/admin/api/stats');
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('stat-total').textContent = d.totalAppointments;
+    document.getElementById('stat-new').textContent   = d.newAppointments;
+    document.getElementById('stat-subs').textContent  = d.activeSubscribers;
+  }
+
+  // ---- Appointments ----
+  let apptPage = 1;
+  let apptStatus = '';
+
+  document.querySelectorAll('.filter-btn[data-status]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn[data-status]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      apptStatus = btn.dataset.status;
+      apptPage = 1;
+      loadAppointments();
+    });
+  });
+
+  const STATUS_LABELS = { new: 'Ново', read: 'Прочетено', done: 'Готово', cancelled: 'Отказано' };
+  const STATUS_CLASSES = { new: 'new', read: 'read', done: 'done', cancelled: 'cancelled' };
+
+  async function loadAppointments() {
+    const wrap = document.getElementById('appointments-table-wrap');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+
+    const params = new URLSearchParams({ page: apptPage });
+    if (apptStatus) params.set('status', apptStatus);
+
+    const res = await apiFetch(`/admin/api/appointments?${params}`);
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+
+    const { appointments, total, page, limit } = await res.json();
+
+    if (!appointments.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">📭</div><p>Няма намерени записи.</p></div>';
+      document.getElementById('appt-pagination').innerHTML = '';
+      return;
+    }
+
+    const rows = appointments.map(a => `
+      <tr id="row-${a.id}">
+        <td style="font-weight:700">#${a.id}</td>
+        <td>${esc(a.name)}</td>
+        <td><a href="tel:${esc(a.phone)}" style="color:var(--blue)">${esc(a.phone)}</a></td>
+        <td class="email-cell">${a.email ? `<a href="mailto:${esc(a.email)}" style="color:var(--blue)">${esc(a.email)}</a>` : '—'}</td>
+        <td>${esc(a.service || '—')}</td>
+        <td>
+          <span class="msg-short" onclick="expandMsg(${a.id})" title="${esc(a.message)}">
+            ${esc(a.message.slice(0, 40))}${a.message.length > 40 ? '…' : ''}
+          </span>
+          <span class="msg-full" id="msg-full-${a.id}">${esc(a.message)}</span>
+        </td>
+        <td><span class="badge badge--${STATUS_CLASSES[a.status]}">${STATUS_LABELS[a.status]}</span></td>
+        <td>${formatDate(a.created_at)}</td>
+        <td>
+          <div class="actions">
+            ${a.status !== 'read'      ? `<button class="btn-sm btn-sm--read"   onclick="setStatus(${a.id},'read')">Прочетено</button>` : ''}
+            ${a.status !== 'done'      ? `<button class="btn-sm btn-sm--done"   onclick="setStatus(${a.id},'done')">Готово</button>` : ''}
+            ${a.status !== 'cancelled' ? `<button class="btn-sm btn-sm--cancel" onclick="setStatus(${a.id},'cancelled')">Отказано</button>` : ''}
+            <button class="btn-sm btn-sm--del" onclick="deleteAppt(${a.id})">Изтрий</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Иmе</th><th>Телефон</th><th>Имейл</th>
+            <th>Услуга</th><th>Съобщение</th><th>Статус</th><th>Дата</th><th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+
+    // Pagination
+    const pages = Math.ceil(total / limit);
+    const pag = document.getElementById('appt-pagination');
+    pag.innerHTML = `
+      <button class="page-btn" onclick="goPage(${page-1})" ${page <= 1 ? 'disabled' : ''}>← Назад</button>
+      <span class="page-info">Страница ${page} от ${pages} (${total} записа)</span>
+      <button class="page-btn" onclick="goPage(${page+1})" ${page >= pages ? 'disabled' : ''}>Напред →</button>`;
+  }
+
+  function goPage(p) { apptPage = p; loadAppointments(); }
+
+  function expandMsg(id) {
+    const full  = document.getElementById(`msg-full-${id}`);
+    const short = full.previousElementSibling;
+    full.style.display  = 'block';
+    short.style.display = 'none';
+  }
+
+  async function setStatus(id, status) {
+    const res = await apiFetch(`/admin/api/appointments/${id}/status`, {
+      method: 'PUT', body: JSON.stringify({ status }),
+    });
+    if (res.ok) { toast('Статусът е обновен.'); loadAppointments(); loadStats(); }
+    else toast('Грешка при обновяване.', true);
+  }
+
+  async function deleteAppt(id) {
+    if (!confirm('Сигурни ли сте, че искате да изтриете това запитване?')) return;
+    const res = await apiFetch(`/admin/api/appointments/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Записът е изтрит.'); loadAppointments(); loadStats(); }
+    else toast('Грешка при изтриване.', true);
+  }
+
+  // ---- Newsletter ----
+  let nsFilter = '';
+
+  document.querySelectorAll('.filter-btn[data-nsfilter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn[data-nsfilter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nsFilter = btn.dataset.nsfilter;
+      loadNewsletter();
+    });
+  });
+
+  async function loadNewsletter() {
+    const wrap = document.getElementById('newsletter-table-wrap');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+
+    const params = nsFilter !== '' ? `?active=${nsFilter}` : '';
+    const res = await apiFetch(`/admin/api/newsletter${params}`);
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+
+    const { subscribers } = await res.json();
+
+    if (!subscribers.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">📭</div><p>Няма намерени абонати.</p></div>';
+      return;
+    }
+
+    const rows = subscribers.map(s => `
+      <tr>
+        <td>#${s.id}</td>
+        <td class="email-cell"><a href="mailto:${esc(s.email)}" style="color:var(--blue)">${esc(s.email)}</a></td>
+        <td>${esc(s.name || '—')}</td>
+        <td><span class="badge ${s.active ? 'badge--done' : 'badge--cancelled'}">${s.active ? 'Активен' : 'Отписан'}</span></td>
+        <td>${formatDate(s.created_at)}</td>
+        <td>
+          ${s.active ? `<button class="btn-sm btn-sm--del" onclick="unsubscribe(${s.id})">Отпиши</button>` : '—'}
+        </td>
+      </tr>`).join('');
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>#</th><th>Имейл</th><th>Иmе</th><th>Статус</th><th>Дата</th><th>Действия</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  async function unsubscribe(id) {
+    if (!confirm('Отписване на абоната?')) return;
+    const res = await apiFetch(`/admin/api/newsletter/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Абонатът е отписан.'); loadNewsletter(); loadStats(); }
+    else toast('Грешка.', true);
+  }
+
+  // ---- Settings ----
+  async function loadSettings() {
+    const res = await apiFetch('/admin/api/settings');
+    if (!res.ok) return;
+    const s = await res.json();
+    document.getElementById('set-facebook').value = s.facebook_url  || '';
+    document.getElementById('set-instagram').value = s.instagram_url || '';
+    document.getElementById('set-privacy').value  = s.privacy_policy || '';
+    document.getElementById('set-cookie').value   = s.cookie_policy  || '';
+  }
+
+  async function saveSocial() {
+    const res = await apiFetch('/admin/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        facebook_url:  document.getElementById('set-facebook').value.trim(),
+        instagram_url: document.getElementById('set-instagram').value.trim(),
+      }),
+    });
+    if (res.ok) toast('Социалните мрежи са запазени.');
+    else toast('Грешка при запазване.', true);
+  }
+
+  async function savePolicy(type) {
+    const key     = type === 'privacy' ? 'privacy_policy' : 'cookie_policy';
+    const fieldId = type === 'privacy' ? 'set-privacy'    : 'set-cookie';
+    const res = await apiFetch('/admin/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify({ [key]: document.getElementById(fieldId).value }),
+    });
+    if (res.ok) toast('Страницата е запазена.');
+    else toast('Грешка при запазване.', true);
+  }
+
+  // ---- FAQ Management ----
+  let faqData = [];
+
+  async function loadFaqAdmin() {
+    const wrap = document.getElementById('faq-admin-list');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+    const res = await apiFetch('/admin/api/faq');
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+    const { items } = await res.json();
+    faqData = items;
+
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">❓</div><p>Няма добавени въпроси. Натиснете „+ Добави въпрос".</p></div>';
+      return;
+    }
+
+    wrap.innerHTML = items.map(item => `
+      <div class="faq-admin-card" id="faq-card-${item.id}">
+        <div class="faq-admin-card__body">
+          <div class="faq-admin-card__q">${esc(item.question)}</div>
+          <div class="faq-admin-card__a">${esc(item.answer)}</div>
+          <div class="faq-admin-card__meta">Ред: ${item.sort_order}</div>
+        </div>
+        <div class="faq-admin-card__acts">
+          <button class="btn-sm btn-sm--edit" onclick="showEditFaq(${item.id})">Редактирай</button>
+          <button class="btn-sm btn-sm--del"  onclick="deleteFaq(${item.id})">Изтрий</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showAddFaq() {
+    document.getElementById('faq-add-wrap').style.display = 'block';
+    document.getElementById('faq-new-q').focus();
+  }
+
+  function cancelAddFaq() {
+    document.getElementById('faq-add-wrap').style.display = 'none';
+    document.getElementById('faq-new-q').value = '';
+    document.getElementById('faq-new-a').value = '';
+    document.getElementById('faq-new-order').value = '99';
+  }
+
+  async function submitAddFaq() {
+    const question   = document.getElementById('faq-new-q').value.trim();
+    const answer     = document.getElementById('faq-new-a').value.trim();
+    const sort_order = parseInt(document.getElementById('faq-new-order').value) || 99;
+    if (!question || !answer) { toast('Въпросът и отговорът са задължителни.', true); return; }
+    const res = await apiFetch('/admin/api/faq', {
+      method: 'POST', body: JSON.stringify({ question, answer, sort_order }),
+    });
+    if (res.ok) { toast('Въпросът е добавен.'); cancelAddFaq(); loadFaqAdmin(); }
+    else { const d = await res.json(); toast(d.error || 'Грешка при добавяне.', true); }
+  }
+
+  function showEditFaq(id) {
+    const item = faqData.find(f => f.id === id);
+    if (!item) return;
+    const card = document.getElementById(`faq-card-${id}`);
+    card.innerHTML = `
+      <div style="flex:1">
+        <div class="faq-form-wrap" style="margin-bottom:0">
+          <h4>Редактиране на въпрос #${id}</h4>
+          <div class="ff">
+            <label>Въпрос *</label>
+            <input type="text" id="faq-edit-q-${id}" value="${esc(item.question)}">
+          </div>
+          <div class="ff">
+            <label>Отговор *</label>
+            <textarea id="faq-edit-a-${id}">${esc(item.answer)}</textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред</label>
+            <input type="number" id="faq-edit-ord-${id}" value="${item.sort_order}" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="saveEditFaq(${id})">Запази</button>
+            <button class="btn-cancel" onclick="loadFaqAdmin()">Отказ</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function saveEditFaq(id) {
+    const question   = document.getElementById(`faq-edit-q-${id}`)?.value.trim();
+    const answer     = document.getElementById(`faq-edit-a-${id}`)?.value.trim();
+    const sort_order = parseInt(document.getElementById(`faq-edit-ord-${id}`)?.value) || 0;
+    if (!question || !answer) { toast('Въпросът и отговорът са задължителни.', true); return; }
+    const res = await apiFetch(`/admin/api/faq/${id}`, {
+      method: 'PUT', body: JSON.stringify({ question, answer, sort_order }),
+    });
+    if (res.ok) { toast('Въпросът е обновен.'); loadFaqAdmin(); }
+    else toast('Грешка при запазване.', true);
+  }
+
+  async function deleteFaq(id) {
+    if (!confirm('Сигурни ли сте, че искате да изтриете този въпрос?')) return;
+    const res = await apiFetch(`/admin/api/faq/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Въпросът е изтрит.'); loadFaqAdmin(); }
+    else toast('Грешка при изтриване.', true);
+  }
+
+  // ---- Content (About + Images + Contact + Rating) ----
+  async function loadContent() {
+    const res = await apiFetch('/admin/api/settings');
+    if (!res.ok) return;
+    const s = await res.json();
+    document.getElementById('set-about-title').value        = s.about_title        || '';
+    document.getElementById('set-about-body').value         = s.about_body         || '';
+    document.getElementById('set-contact-phone').value      = s.contact_phone      || '';
+    document.getElementById('set-contact-address').value    = s.contact_address    || '';
+    document.getElementById('set-contact-hours').value      = s.contact_hours      || '';
+    document.getElementById('set-contact-hours-note').value = s.contact_hours_note || '';
+    document.getElementById('set-experience-years').value   = s.experience_years   || '';
+    document.getElementById('set-reviews-score').value      = s.reviews_score      || '';
+    document.getElementById('set-reviews-count').value      = s.reviews_count      || '';
+    showImgPreview('hero-img-preview-box',  s.hero_image_url);
+    showImgPreview('about-img-preview-box', s.about_image_url);
+  }
+
+  async function saveContactInfo() {
+    const res = await apiFetch('/admin/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        contact_phone:      document.getElementById('set-contact-phone').value,
+        contact_address:    document.getElementById('set-contact-address').value,
+        contact_hours:      document.getElementById('set-contact-hours').value,
+        contact_hours_note: document.getElementById('set-contact-hours-note').value,
+      }),
+    });
+    if (res.ok) toast('Контактната информация е запазена.');
+    else toast('Грешка при запазване.', true);
+  }
+
+  async function saveRatingInfo() {
+    const res = await apiFetch('/admin/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        experience_years: document.getElementById('set-experience-years').value,
+        reviews_score:    document.getElementById('set-reviews-score').value,
+        reviews_count:    document.getElementById('set-reviews-count').value,
+      }),
+    });
+    if (res.ok) toast('Рейтингът е запазен.');
+    else toast('Грешка при запазване.', true);
+  }
+
+  function showImgPreview(boxId, url) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    if (url) {
+      box.innerHTML = `<img src="${url}?t=${Date.now()}" alt="preview">`;
+    } else {
+      box.innerHTML = '<div class="no-img">Няма снимка</div>';
+    }
+  }
+
+  async function uploadImage(type) {
+    const input = document.getElementById(`${type}-img-input`);
+    if (!input || !input.files.length) { toast('Изберете снимка.', true); return; }
+    const formData = new FormData();
+    formData.append('image', input.files[0]);
+    const res = await apiFetch(`/admin/api/upload/${type}`, { method: 'POST', body: formData });
+    if (res.ok) {
+      const d = await res.json();
+      toast('Снимката е качена успешно.');
+      showImgPreview(`${type}-img-preview-box`, d.url);
+      input.value = '';
+    } else {
+      const d = await res.json().catch(() => ({}));
+      toast(d.error || 'Грешка при качване.', true);
+    }
+  }
+
+  async function saveAbout() {
+    const res = await apiFetch('/admin/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        about_title: document.getElementById('set-about-title').value,
+        about_body:  document.getElementById('set-about-body').value,
+      }),
+    });
+    if (res.ok) toast('Съдържанието е запазено.');
+    else toast('Грешка при запазване.', true);
+  }
+
+  // ---- Features (Защо ние) ----
+  let featuresData = [];
+
+  async function loadFeaturesAdmin() {
+    const wrap = document.getElementById('feature-admin-list');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+    const res = await apiFetch('/admin/api/features');
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+    const { items } = await res.json();
+    featuresData = items;
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">⭐</div><p>Няма предимства. Натиснете „+ Добави предимство".</p></div>';
+      return;
+    }
+    wrap.innerHTML = items.map(item => `
+      <div class="faq-admin-card" id="feat-card-${item.id}">
+        <div style="font-size:26px;flex-shrink:0;width:38px;text-align:center;line-height:1.4">${esc(item.icon)}</div>
+        <div class="faq-admin-card__body">
+          <div class="faq-admin-card__q">${esc(item.title)}</div>
+          <div class="faq-admin-card__a">${esc(item.body)}</div>
+          <div class="faq-admin-card__meta">Ред: ${item.sort_order}</div>
+        </div>
+        <div class="faq-admin-card__acts">
+          <button class="btn-sm btn-sm--edit" onclick="showEditFeature(${item.id})">Редактирай</button>
+          <button class="btn-sm btn-sm--del"  onclick="deleteFeature(${item.id})">Изтрий</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showAddFeature() {
+    document.getElementById('feature-add-wrap').style.display = 'block';
+    document.getElementById('feat-new-title').focus();
+  }
+  function cancelAddFeature() {
+    document.getElementById('feature-add-wrap').style.display = 'none';
+    document.getElementById('feat-new-icon').value  = '⭐';
+    document.getElementById('feat-new-title').value = '';
+    document.getElementById('feat-new-body').value  = '';
+    document.getElementById('feat-new-order').value = '99';
+  }
+  async function submitAddFeature() {
+    const icon       = document.getElementById('feat-new-icon').value.trim()  || '⭐';
+    const title      = document.getElementById('feat-new-title').value.trim();
+    const body       = document.getElementById('feat-new-body').value.trim();
+    const sort_order = parseInt(document.getElementById('feat-new-order').value) || 99;
+    if (!title || !body) { toast('Заглавието и текстът са задължителни.', true); return; }
+    const res = await apiFetch('/admin/api/features', {
+      method: 'POST', body: JSON.stringify({ icon, title, body, sort_order }),
+    });
+    if (res.ok) { toast('Предимството е добавено.'); cancelAddFeature(); loadFeaturesAdmin(); }
+    else { const d = await res.json(); toast(d.error || 'Грешка.', true); }
+  }
+  function showEditFeature(id) {
+    const item = featuresData.find(f => f.id === id);
+    if (!item) return;
+    document.getElementById(`feat-card-${id}`).innerHTML = `
+      <div style="flex:1">
+        <div class="faq-form-wrap" style="margin-bottom:0">
+          <h4>Редактиране на предимство #${id}</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Икона</label>
+              <input type="text" id="feat-edit-icon-${id}" value="${esc(item.icon)}" style="text-align:center;font-size:20px">
+            </div>
+            <div class="ff">
+              <label>Заглавие *</label>
+              <input type="text" id="feat-edit-title-${id}" value="${esc(item.title)}">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Текст *</label>
+            <textarea id="feat-edit-body-${id}">${esc(item.body)}</textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред</label>
+            <input type="number" id="feat-edit-ord-${id}" value="${item.sort_order}" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="saveEditFeature(${id})">Запази</button>
+            <button class="btn-cancel" onclick="loadFeaturesAdmin()">Отказ</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  async function saveEditFeature(id) {
+    const icon       = document.getElementById(`feat-edit-icon-${id}`)?.value.trim()  || '⭐';
+    const title      = document.getElementById(`feat-edit-title-${id}`)?.value.trim();
+    const body       = document.getElementById(`feat-edit-body-${id}`)?.value.trim();
+    const sort_order = parseInt(document.getElementById(`feat-edit-ord-${id}`)?.value) || 0;
+    if (!title || !body) { toast('Заглавието и текстът са задължителни.', true); return; }
+    const res = await apiFetch(`/admin/api/features/${id}`, {
+      method: 'PUT', body: JSON.stringify({ icon, title, body, sort_order }),
+    });
+    if (res.ok) { toast('Предимството е обновено.'); loadFeaturesAdmin(); }
+    else toast('Грешка при запазване.', true);
+  }
+  async function deleteFeature(id) {
+    if (!confirm('Сигурни ли сте, че искате да изтриете това предимство?')) return;
+    const res = await apiFetch(`/admin/api/features/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Предимството е изтрито.'); loadFeaturesAdmin(); }
+    else toast('Грешка при изтриване.', true);
+  }
+
+  // ---- Services (Услуги) ----
+  let servicesData = [];
+
+  async function loadServicesAdmin() {
+    const wrap = document.getElementById('service-admin-list');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+    const res = await apiFetch('/admin/api/services');
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+    const { items } = await res.json();
+    servicesData = items;
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">🦷</div><p>Няма услуги. Натиснете „+ Добави услуга".</p></div>';
+      return;
+    }
+    wrap.innerHTML = items.map(item => `
+      <div class="faq-admin-card" id="svc-card-${item.id}">
+        <div style="font-size:26px;flex-shrink:0;width:38px;text-align:center;line-height:1.4">${esc(item.icon)}</div>
+        <div class="faq-admin-card__body">
+          <div class="faq-admin-card__q">${esc(item.title)}</div>
+          <div class="faq-admin-card__a">${esc(item.body)}</div>
+          <div class="faq-admin-card__meta">Ред: ${item.sort_order}</div>
+        </div>
+        <div class="faq-admin-card__acts">
+          <button class="btn-sm btn-sm--edit" onclick="showEditService(${item.id})">Редактирай</button>
+          <button class="btn-sm btn-sm--del"  onclick="deleteService(${item.id})">Изтрий</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showAddService() {
+    document.getElementById('service-add-wrap').style.display = 'block';
+    document.getElementById('svc-new-title').focus();
+  }
+  function cancelAddService() {
+    document.getElementById('service-add-wrap').style.display = 'none';
+    document.getElementById('svc-new-icon').value  = '🦷';
+    document.getElementById('svc-new-title').value = '';
+    document.getElementById('svc-new-body').value  = '';
+    document.getElementById('svc-new-order').value = '99';
+  }
+  async function submitAddService() {
+    const icon       = document.getElementById('svc-new-icon').value.trim()  || '🦷';
+    const title      = document.getElementById('svc-new-title').value.trim();
+    const body       = document.getElementById('svc-new-body').value.trim();
+    const sort_order = parseInt(document.getElementById('svc-new-order').value) || 99;
+    if (!title || !body) { toast('Заглавието и описанието са задължителни.', true); return; }
+    const res = await apiFetch('/admin/api/services', {
+      method: 'POST', body: JSON.stringify({ icon, title, body, sort_order }),
+    });
+    if (res.ok) { toast('Услугата е добавена.'); cancelAddService(); loadServicesAdmin(); }
+    else { const d = await res.json(); toast(d.error || 'Грешка.', true); }
+  }
+  function showEditService(id) {
+    const item = servicesData.find(s => s.id === id);
+    if (!item) return;
+    document.getElementById(`svc-card-${id}`).innerHTML = `
+      <div style="flex:1">
+        <div class="faq-form-wrap" style="margin-bottom:0">
+          <h4>Редактиране на услуга #${id}</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Икона</label>
+              <input type="text" id="svc-edit-icon-${id}" value="${esc(item.icon)}" style="text-align:center;font-size:20px">
+            </div>
+            <div class="ff">
+              <label>Заглавие *</label>
+              <input type="text" id="svc-edit-title-${id}" value="${esc(item.title)}">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Описание *</label>
+            <textarea id="svc-edit-body-${id}">${esc(item.body)}</textarea>
+          </div>
+          <div class="ff" style="max-width:140px">
+            <label>Ред</label>
+            <input type="number" id="svc-edit-ord-${id}" value="${item.sort_order}" min="1">
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="saveEditService(${id})">Запази</button>
+            <button class="btn-cancel" onclick="loadServicesAdmin()">Отказ</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  async function saveEditService(id) {
+    const icon       = document.getElementById(`svc-edit-icon-${id}`)?.value.trim()  || '🦷';
+    const title      = document.getElementById(`svc-edit-title-${id}`)?.value.trim();
+    const body       = document.getElementById(`svc-edit-body-${id}`)?.value.trim();
+    const sort_order = parseInt(document.getElementById(`svc-edit-ord-${id}`)?.value) || 0;
+    if (!title || !body) { toast('Заглавието и описанието са задължителни.', true); return; }
+    const res = await apiFetch(`/admin/api/services/${id}`, {
+      method: 'PUT', body: JSON.stringify({ icon, title, body, sort_order }),
+    });
+    if (res.ok) { toast('Услугата е обновена.'); loadServicesAdmin(); }
+    else toast('Грешка при запазване.', true);
+  }
+  async function deleteService(id) {
+    if (!confirm('Сигурни ли сте, че искате да изтриете тази услуга?')) return;
+    const res = await apiFetch(`/admin/api/services/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Услугата е изтрита.'); loadServicesAdmin(); }
+    else toast('Грешка при изтриване.', true);
+  }
+
+  // ---- Reviews (Отзиви) ----
+  let reviewsData = [];
+
+  async function loadReviewsAdmin() {
+    const wrap = document.getElementById('review-admin-list');
+    wrap.innerHTML = '<div class="loading">Зареждане…</div>';
+    const res = await apiFetch('/admin/api/reviews');
+    if (!res.ok) { wrap.innerHTML = '<div class="loading">Грешка при зареждане.</div>'; return; }
+    const { items } = await res.json();
+    reviewsData = items;
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty"><div style="font-size:36px">💬</div><p>Няма отзиви. Натиснете „+ Добави отзив".</p></div>';
+      return;
+    }
+    const starsStr = n => '★'.repeat(Math.min(5, Math.max(1, n))) + '☆'.repeat(5 - Math.min(5, Math.max(1, n)));
+    wrap.innerHTML = items.map(item => `
+      <div class="faq-admin-card" id="rev-card-${item.id}">
+        <div style="font-size:16px;flex-shrink:0;color:var(--gold);line-height:1.4;white-space:nowrap">${starsStr(item.stars)}</div>
+        <div class="faq-admin-card__body">
+          <div class="faq-admin-card__q">${esc(item.author)} <span style="color:var(--muted);font-weight:400">${esc(item.date_label)}</span></div>
+          <div class="faq-admin-card__a">${esc(item.body)}</div>
+          <div class="faq-admin-card__meta">Ред: ${item.sort_order}</div>
+        </div>
+        <div class="faq-admin-card__acts">
+          <button class="btn-sm btn-sm--edit" onclick="showEditReview(${item.id})">Редактирай</button>
+          <button class="btn-sm btn-sm--del"  onclick="deleteReview(${item.id})">Изтрий</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showAddReview() {
+    document.getElementById('review-add-wrap').style.display = 'block';
+    document.getElementById('rev-new-author').focus();
+  }
+  function cancelAddReview() {
+    document.getElementById('review-add-wrap').style.display = 'none';
+    document.getElementById('rev-new-stars').value      = '5';
+    document.getElementById('rev-new-author').value     = '';
+    document.getElementById('rev-new-body').value       = '';
+    document.getElementById('rev-new-date-label').value = '';
+    document.getElementById('rev-new-date-iso').value   = '';
+    document.getElementById('rev-new-order').value      = '99';
+  }
+  async function submitAddReview() {
+    const stars      = parseInt(document.getElementById('rev-new-stars').value) || 5;
+    const author     = document.getElementById('rev-new-author').value.trim();
+    const body       = document.getElementById('rev-new-body').value.trim();
+    const date_label = document.getElementById('rev-new-date-label').value.trim();
+    const date_iso   = document.getElementById('rev-new-date-iso').value.trim();
+    const sort_order = parseInt(document.getElementById('rev-new-order').value) || 99;
+    if (!author || !body) { toast('Авторът и текстът са задължителни.', true); return; }
+    const res = await apiFetch('/admin/api/reviews', {
+      method: 'POST', body: JSON.stringify({ stars, author, body, date_label, date_iso, sort_order }),
+    });
+    if (res.ok) { toast('Отзивът е добавен.'); cancelAddReview(); loadReviewsAdmin(); }
+    else { const d = await res.json(); toast(d.error || 'Грешка.', true); }
+  }
+  function showEditReview(id) {
+    const item = reviewsData.find(r => r.id === id);
+    if (!item) return;
+    const starsOpts = [5,4,3,2,1].map(n =>
+      `<option value="${n}" ${item.stars === n ? 'selected' : ''}>${'★'.repeat(n)} ${n}</option>`
+    ).join('');
+    document.getElementById(`rev-card-${id}`).innerHTML = `
+      <div style="flex:1">
+        <div class="faq-form-wrap" style="margin-bottom:0">
+          <h4>Редактиране на отзив #${id}</h4>
+          <div class="ff ff-row">
+            <div class="ff ff--small">
+              <label>Оценка</label>
+              <select id="rev-edit-stars-${id}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px">${starsOpts}</select>
+            </div>
+            <div class="ff">
+              <label>Автор *</label>
+              <input type="text" id="rev-edit-author-${id}" value="${esc(item.author)}">
+            </div>
+          </div>
+          <div class="ff">
+            <label>Текст *</label>
+            <textarea id="rev-edit-body-${id}">${esc(item.body)}</textarea>
+          </div>
+          <div class="ff ff-row">
+            <div class="ff">
+              <label>Дата (показвана)</label>
+              <input type="text" id="rev-edit-date-label-${id}" value="${esc(item.date_label)}">
+            </div>
+            <div class="ff">
+              <label>Дата (ISO)</label>
+              <input type="text" id="rev-edit-date-iso-${id}" value="${esc(item.date_iso)}">
+            </div>
+            <div class="ff ff--small">
+              <label>Ред</label>
+              <input type="number" id="rev-edit-ord-${id}" value="${item.sort_order}" min="1">
+            </div>
+          </div>
+          <div class="faq-form-acts">
+            <button class="btn-save" onclick="saveEditReview(${id})">Запази</button>
+            <button class="btn-cancel" onclick="loadReviewsAdmin()">Отказ</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  async function saveEditReview(id) {
+    const stars      = parseInt(document.getElementById(`rev-edit-stars-${id}`)?.value) || 5;
+    const author     = document.getElementById(`rev-edit-author-${id}`)?.value.trim();
+    const body       = document.getElementById(`rev-edit-body-${id}`)?.value.trim();
+    const date_label = document.getElementById(`rev-edit-date-label-${id}`)?.value.trim();
+    const date_iso   = document.getElementById(`rev-edit-date-iso-${id}`)?.value.trim();
+    const sort_order = parseInt(document.getElementById(`rev-edit-ord-${id}`)?.value) || 0;
+    if (!author || !body) { toast('Авторът и текстът са задължителни.', true); return; }
+    const res = await apiFetch(`/admin/api/reviews/${id}`, {
+      method: 'PUT', body: JSON.stringify({ stars, author, body, date_label, date_iso, sort_order }),
+    });
+    if (res.ok) { toast('Отзивът е обновен.'); loadReviewsAdmin(); }
+    else toast('Грешка при запазване.', true);
+  }
+  async function deleteReview(id) {
+    if (!confirm('Сигурни ли сте, че искате да изтриете този отзив?')) return;
+    const res = await apiFetch(`/admin/api/reviews/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Отзивът е изтрит.'); loadReviewsAdmin(); }
+    else toast('Грешка при изтриване.', true);
+  }
+
+  // ---- Helpers ----
+  function esc(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatDate(dt) {
+    if (!dt) return '—';
+    const d = new Date(dt);
+    return d.toLocaleDateString('bg-BG', { day:'2-digit', month:'2-digit', year:'numeric' })
+           + ' ' + d.toLocaleTimeString('bg-BG', { hour:'2-digit', minute:'2-digit' });
+  }
+</script>
+</body>
+</html>
