@@ -1,0 +1,12 @@
+name = "dental-clinic"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dental-clinic-db"
+database_id = "1f83b26c-1d1d-42c1-b82b-0c4315c01872"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "dental-clinic-uploads"

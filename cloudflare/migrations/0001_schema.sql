@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS appointments (
+  id         INTEGER  PRIMARY KEY AUTOINCREMENT,
+  name       TEXT     NOT NULL,
+  phone      TEXT     NOT NULL,
+  email      TEXT,
+  service    TEXT,
+  message    TEXT     NOT NULL,
+  status     TEXT     NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS newsletter (
+  id         INTEGER  PRIMARY KEY AUTOINCREMENT,
+  email      TEXT     UNIQUE NOT NULL,
+  name       TEXT,
+  active     INTEGER  NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS faq (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  question   TEXT    NOT NULL,
+  answer     TEXT    NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS features (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  icon       TEXT    NOT NULL DEFAULT '⭐',
+  title      TEXT    NOT NULL,
+  body       TEXT    NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS services (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  icon       TEXT    NOT NULL DEFAULT '🦷',
+  title      TEXT    NOT NULL,
+  body       TEXT    NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  stars      INTEGER NOT NULL DEFAULT 5,
+  author     TEXT    NOT NULL,
+  body       TEXT    NOT NULL,
+  date_label TEXT    NOT NULL DEFAULT '',
+  date_iso   TEXT    NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
